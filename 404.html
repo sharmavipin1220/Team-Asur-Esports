@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="AsurLogo.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,900;1,900&family=Teko:wght@500;700&display=swap" rel="stylesheet">
+    
+    <title>404 - Blue Zone Damage | Team Asur</title>
+    
+    <style>
+        /* Base Reset */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body, html {
+            height: 100vh;
+            width: 100vw;
+            background-color: #050505;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        /* Static Background Layer */
+        .bg-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(10, 10, 12, 0.7), rgba(10, 10, 12, 0.9)),
+                              url('https://images.unsplash.com/photo-1581012170366-064842183181?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+            filter: grayscale(40%) contrast(120%);
+        }
+
+        /* Static Blue Zone & Red Damage Overlays */
+        .zone-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            box-shadow: inset 0 0 150px 40px rgba(0, 102, 255, 0.4), /* Blue Zone */
+                        inset 0 0 300px 10px rgba(255, 0, 0, 0.25);  /* Red Damage */
+            border: 10px solid rgba(0, 153, 255, 0.6);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Main Content Box */
+        .content-box {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 40px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            max-width: 650px;
+            width: 90%;
+        }
+
+        /* Logo */
+        .logo {
+            width: 90px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 10px rgba(255,0,21,0.5));
+        }
+
+        /* 404 Text */
+        .error-code {
+            font-family: 'Teko', sans-serif;
+            font-size: 130px;
+            line-height: 1;
+            color: #ff0015;
+            text-shadow: 4px 4px 0px #000, 0 0 30px rgba(255,0,21,0.6);
+            margin-bottom: -10px;
+            letter-spacing: 5px;
+        }
+
+        /* Warning Title */
+        .warning-title {
+            font-size: 32px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #fff;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding: 10px 0;
+        }
+
+        .warning-title span { color: #ff0015; }
+
+        /* Description */
+        .desc {
+            font-size: 16px;
+            color: #b3b3b3;
+            margin-bottom: 35px;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        /* In-Game Style Button */
+        .lobby-btn {
+            display: inline-block;
+            background: linear-gradient(90deg, #ff0015, #b3000f);
+            color: white;
+            text-decoration: none;
+            padding: 16px 45px;
+            font-size: 18px;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 4px;
+            border: 2px solid #ff0015;
+            box-shadow: 0 0 20px rgba(255,0,21,0.4);
+            transition: all 0.3s ease;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); /* Cool slanted cut */
+        }
+
+        .lobby-btn:hover {
+            background: transparent;
+            color: #ff0015;
+            box-shadow: 0 0 30px rgba(255,0,21,0.8);
+            transform: scale(1.05);
+        }
+
+        /* UI Health Bar (Bottom of screen) */
+        .health-ui-container {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            width: 400px;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .health-text {
+            font-family: 'Teko', sans-serif;
+            font-size: 22px;
+            color: #ff0015;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px #000;
+        }
+
+        .health-bar-bg {
+            width: 100%;
+            height: 12px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #333;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .health-bar-fill {
+            width: 15%; /* Low Health */
+            height: 100%;
+            background: #ff0015;
+            box-shadow: 0 0 10px #ff0015;
+            animation: pulseHealth 1.5s infinite; /* Gentle CSS pulse, no heavy JS */
+        }
+
+        @keyframes pulseHealth {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 600px) {
+            .error-code { font-size: 100px; }
+            .warning-title { font-size: 24px; }
+            .desc { font-size: 14px; }
+            .lobby-btn { padding: 14px 30px; font-size: 15px; }
+            .health-ui-container { bottom: 20px; }
+            .zone-overlay { border-width: 5px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-layer"></div>
+    <div class="zone-overlay"></div>
+
+    <div class="content-box">
+        <img src="AsurLogo.png" alt="Asur Logo" class="logo">
+        <div class="error-code">404</div>
+        <div class="warning-title">System <span>Warning</span></div>
+        <div class="desc">
+            You have ventured too far from the Safe Zone.<br>
+            The page you are looking for has been wiped out by the Blue Zone.
+        </div>
+        <a href="index.html" class="lobby-btn">Return To Safe Zone</a>
+    </div>
+
+    <div class="health-ui-container">
+        <div class="health-text">HP CRITICAL - TAKE COVER</div>
+        <div class="health-bar-bg">
+            <div class="health-bar-fill"></div>
+        </div>
+    </div>
+
+</body>
+
+</html>

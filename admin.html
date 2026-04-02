@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asur Admin Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --bg: #0a0a0c; --card: #151518; --red: #ff0015; --text: #f8f8f8; --gray: #888; --border: #222; --green: #00ff88; --blue: #00f0ff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 0; overflow-x: hidden; }
+        h1, h2, h3 { font-family: 'Montserrat', sans-serif; text-transform: uppercase; }
+        
+        /* Navbar */
+        .topbar { background: var(--card); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--red); box-shadow: 0 4px 15px rgba(255,0,21,0.2); }
+        .topbar h1 { font-size: 20px; color: var(--text); display: flex; align-items: center; gap: 10px; }
+        .topbar h1 span { color: var(--red); }
+        .logout-btn { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 8px 15px; border-radius: 4px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 5px; }
+        .logout-btn:hover { background: var(--red); border-color: var(--red); box-shadow: 0 0 10px rgba(255,0,21,0.5); }
+
+        /* Login Screen */
+        #loginScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: radial-gradient(circle at center, #151518 0%, #0a0a0c 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1000; }
+        .login-box { background: rgba(0,0,0,0.5); padding: 40px; border: 1px solid var(--red); border-radius: 10px; text-align: center; box-shadow: 0 0 30px rgba(255,0,21,0.2); backdrop-filter: blur(10px); }
+        .login-box h1 { color: var(--red); margin-bottom: 25px; font-size: 28px; }
+        .login-box input { width: 100%; padding: 12px; margin-bottom: 15px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; outline: none; transition: 0.3s; }
+        .login-box input:focus { border-color: var(--red); box-shadow: 0 0 10px rgba(255,0,21,0.3); }
+        .login-box button { width: 100%; background: var(--red); color: #fff; padding: 12px; border: none; font-weight: bold; font-size: 16px; border-radius: 4px; cursor: pointer; transition: 0.3s; }
+        .login-box button:hover { background: transparent; border: 1px solid var(--red); color: var(--red); }
+
+        /* Dashboard Container */
+        #dashboard { display: none; padding: 30px; max-width: 1400px; margin: 0 auto; }
+
+        /* Stats Overview */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--card); padding: 20px; border-radius: 8px; border-left: 4px solid var(--red); display: flex; align-items: center; gap: 15px; }
+        .stat-card i { font-size: 35px; color: var(--red); opacity: 0.8; }
+        .stat-info h3 { font-size: 24px; color: var(--text); margin-bottom: 2px; }
+        .stat-info p { font-size: 12px; color: var(--gray); text-transform: uppercase; font-weight: 600; }
+        .stat-card.blue { border-left-color: var(--blue); } .stat-card.blue i { color: var(--blue); }
+        .stat-card.green { border-left-color: var(--green); } .stat-card.green i { color: var(--green); }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 15px; margin-bottom: 20px; }
+        .tab-btn { background: var(--card); color: var(--gray); border: 1px solid var(--border); padding: 12px 25px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.3s; display: flex; align-items: center; gap: 8px; }
+        .tab-btn:hover { background: rgba(255,0,21,0.1); color: var(--text); }
+        .tab-btn.active { background: var(--red); color: #fff; border-color: var(--red); box-shadow: 0 0 15px rgba(255,0,21,0.4); }
+        
+        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Section Header & Search */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-header h2 { color: var(--text); font-size: 22px; }
+        .search-box { position: relative; }
+        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--gray); }
+        .search-box input { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 10px 10px 35px; border-radius: 4px; width: 250px; outline: none; }
+        .search-box input:focus { border-color: var(--red); }
+
+        /* Tables & Forms */
+        .table-container { background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--gray); font-size: 12px; font-weight: 600; text-transform: uppercase; background: rgba(0,0,0,0.2); }
+        tr:hover { background: rgba(255,255,255,0.02); }
+        a { color: var(--blue); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        .status-pending { background: rgba(255, 170, 0, 0.2); color: #ffaa00; border: 1px solid #ffaa00; }
+        .status-accepted { background: rgba(0, 255, 136, 0.2); color: var(--green); border: 1px solid var(--green); }
+        .status-rejected { background: rgba(255, 0, 21, 0.2); color: var(--red); border: 1px solid var(--red); }
+
+        /* Action Buttons */
+        .action-select { padding: 6px; background: var(--bg); color: white; border: 1px solid var(--border); border-radius: 4px; outline: none; font-size: 12px; }
+        .btn-group { display: flex; gap: 8px; }
+        .btn-action { border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; transition: 0.3s; display: flex; align-items: center; gap: 4px; }
+        .btn-edit { background: rgba(0, 240, 255, 0.1); color: var(--blue); border: 1px solid var(--blue); }
+        .btn-edit:hover { background: var(--blue); color: #000; box-shadow: 0 0 10px rgba(0,240,255,0.5); }
+        .btn-delete { background: rgba(255, 0, 21, 0.1); color: var(--red); border: 1px solid var(--red); }
+        .btn-delete:hover { background: var(--red); color: #fff; box-shadow: 0 0 10px rgba(255,0,21,0.5); }
+
+        /* Forms */
+        .admin-form { background: var(--card); padding: 30px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 30px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 8px; color: var(--gray); font-size: 12px; text-transform: uppercase; font-weight: 600; }
+        input, select, textarea { width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--border); color: white; border-radius: 4px; outline: none; transition: 0.3s; }
+        input:focus, select:focus, textarea:focus { border-color: var(--red); }
+        .submit-btn { background: var(--red); color: white; border: none; padding: 12px 25px; border-radius: 4px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; }
+        .submit-btn:hover { background: #cc0011; box-shadow: 0 0 15px rgba(255,0,21,0.4); }
+        .cancel-btn { background: transparent; color: var(--gray); border: 1px solid var(--gray); padding: 12px 25px; border-radius: 4px; font-weight: bold; cursor: pointer; margin-left: 10px; display: none; }
+        .cancel-btn:hover { color: white; border-color: white; }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <div class="login-box">
+            <img src="AsurLogo.png" width="80" style="margin-bottom: 15px;" alt="Logo">
+            <h1>Admin Access</h1>
+            <input type="email" id="adminEmail" placeholder="Enter Admin Email" required>
+            <input type="password" id="adminPass" placeholder="Enter Password" required>
+            <button onclick="checkLogin()"><i class="ph ph-sign-in"></i> Authenticate</button>
+        </div>
+    </div>
+
+    <div id="dashboard">
+        <div class="topbar">
+            <h1><img src="AsurLogo.png" width="30" alt="Logo"> TEAM <span>ASUR</span></h1>
+            <button class="logout-btn" onclick="logout()"><i class="ph ph-sign-out"></i> Logout</button>
+        </div>
+
+        <div class="stats-grid" style="margin-top: 30px;">
+            <div class="stat-card">
+                <i class="ph ph-users"></i>
+                <div class="stat-info"><h3 id="statTotalApps">0</h3><p>Total Applications</p></div>
+            </div>
+            <div class="stat-card blue">
+                <i class="ph ph-hourglass-high"></i>
+                <div class="stat-info"><h3 id="statPendingApps">0</h3><p>Pending Review</p></div>
+            </div>
+            <div class="stat-card green">
+                <i class="ph ph-shield-check"></i>
+                <div class="stat-info"><h3 id="statRosterCount">0</h3><p>Active Roster</p></div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('apps')"><i class="ph ph-envelope-open"></i> Applications</button>
+            <button class="tab-btn" onclick="switchTab('roster')"><i class="ph ph-crosshair"></i> Manage Roster</button>
+            <button class="tab-btn" onclick="switchTab('match')"><i class="ph ph-trophy"></i> Tournaments</button>
+        </div>
+
+        <div id="apps" class="tab-content active">
+            <div class="section-header">
+                <h2>Recruitment Forms</h2>
+                <div class="search-box">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" id="searchApps" placeholder="Search by IGN or ID..." onkeyup="filterTable('appTableBody', this.value)">
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Player IGN / Montage</th><th>BGMI ID / K:D</th><th>Role</th><th>Contact Info</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="appTableBody"><tr><td colspan="6" style="text-align:center;">Loading data...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="roster" class="tab-content">
+            <div class="admin-form">
+                <h2 id="rosterFormTitle" style="margin-bottom: 20px; color: var(--red);"><i class="ph ph-user-plus"></i> Add New Player</h2>
+                <form id="addPlayerForm">
+                    <input type="hidden" id="editPlayerId" value="">
+                    <div class="form-grid">
+                        <div class="form-group"><label>In-Game Name</label><input type="text" id="pName" required></div>
+                        <div class="form-group"><label>Profile Image URL</label><input type="url" id="pImg" required></div>
+                        <div class="form-group"><label>Role (English)</label><input type="text" id="pRoleEn" placeholder="e.g. Entry Fragger" required></div>
+                        <div class="form-group"><label>Role (Hindi)</label><input type="text" id="pRoleHi" placeholder="e.g. एंट्री फ्रैगर" required></div>
+                        <div class="form-group"><label>Favorite Guns</label><input type="text" id="pGuns" placeholder="e.g. 🔫 M416 + AKM"></div>
+                        <div class="form-group"><label>Radar Stats (5 values, comma separated)</label><input type="text" id="pStats" placeholder="e.g. 80,90,75,85,95" required></div>
+                        <div class="form-group"><label>Bio (English)</label><textarea id="pBioEn" rows="2" required></textarea></div>
+                        <div class="form-group"><label>Bio (Hindi)</label><textarea id="pBioHi" rows="2" required></textarea></div>
+                        <div class="form-group"><label>Stat 1 Title (e.g. K/D Ratio)</label><input type="text" id="pS1Text" required></div>
+                        <div class="form-group"><label>Stat 1 Value (e.g. 4.8)</label><input type="text" id="pS1Val" required></div>
+                        <div class="form-group"><label>Stat 2 Title (e.g. Assaulting)</label><input type="text" id="pS2Text" required></div>
+                        <div class="form-group"><label>Stat 2 Width % (e.g. 90%)</label><input type="text" id="pS2Val" required></div>
+                    </div>
+                    <button type="submit" class="submit-btn" id="rosterSubmitBtn"><i class="ph ph-upload-simple"></i> Publish Player</button>
+                    <button type="button" class="cancel-btn" id="rosterCancelBtn" onclick="resetRosterForm()">Cancel Edit</button>
+                </form>
+            </div>
+
+            <div class="section-header">
+                <h2>Current Active Roster</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Player Name</th><th>Primary Role</th><th>K/D Ratio</th><th>Actions</th></tr></thead>
+                    <tbody id="rosterTableBody"><tr><td colspan="4" style="text-align:center;">Loading roster...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="match" class="tab-content">
+            <div class="admin-form">
+                <h2 id="matchFormTitle" style="margin-bottom: 20px; color: var(--red);"><i class="ph ph-plus-circle"></i> Add Tournament Record</h2>
+                <form id="addMatchForm">
+                    <input type="hidden" id="editMatchId" value="">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Tournament Status</label><select id="mStatus"><option value="live">UPCOMING (Red Highlight)</option><option value="won">CHAMPIONS (Green Highlight)</option></select></div>
+                        <div class="form-group"><label>Tournament Title</label><input type="text" id="mTitle" placeholder="e.g. BGIS 2026" required></div>
+                        <div class="form-group"><label>Short Description / Maps</label><input type="text" id="mDesc" required></div>
+                        <div class="form-group"><label>Date or Prize text</label><input type="text" id="mDate" placeholder="e.g. 27th March or 1st Place (₹1L)" required></div>
+                        <div class="form-group"><label>Display Icon</label><select id="mIcon"><option value="ph-calendar-blank">Calendar (For Upcoming)</option><option value="ph-trophy">Trophy (For Won)</option><option value="ph-crosshair">Crosshair (For MVP)</option></select></div>
+                    </div>
+                    <button type="submit" class="submit-btn" id="matchSubmitBtn"><i class="ph ph-upload-simple"></i> Publish Record</button>
+                    <button type="button" class="cancel-btn" id="matchCancelBtn" onclick="resetMatchForm()">Cancel Edit</button>
+                </form>
+            </div>
+
+            <div class="section-header">
+                <h2>Tournament History</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Tournament Name</th><th>Status</th><th>Date/Result</th><th>Actions</th></tr></thead>
+                    <tbody id="matchTableBody"><tr><td colspan="4" style="text-align:center;">Loading matches...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        // FIREBASE INITIALIZATION
+        const firebaseConfig = {
+            apiKey: "AIzaSyAgVIzuxgWiYo8wKcxJnBY54SbWfeRPc2Q",
+            authDomain: "team-asur-esports.firebaseapp.com",
+            projectId: "team-asur-esports",
+            storageBucket: "team-asur-esports.firebasestorage.app",
+            messagingSenderId: "856520240398",
+            appId: "1:856520240398:web:57931f5a641b0013d8bb5f"
+        };
+        if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // GLOBAL DATA STORAGE FOR EDITING
+        let currentRosterData = {};
+        let currentMatchData = {};
+
+        // AUTHENTICATION LISTENER
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                fetchAllData(); // Load everything
+            } else {
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('dashboard').style.display = 'none';
+            }
+        });
+
+        // LOGIN & LOGOUT
+        function checkLogin() {
+            const email = document.getElementById('adminEmail').value;
+            const pass = document.getElementById('adminPass').value;
+            if(!email || !pass) return Swal.fire({icon: 'warning', title: 'Oops', text: 'Enter both Email & Password', background: '#151518', color: '#fff'});
+            
+            auth.signInWithEmailAndPassword(email, pass).catch(err => {
+                Swal.fire({icon: 'error', title: 'Access Denied', text: 'Invalid Credentials!', background: '#151518', color: '#fff'});
+            });
+        }
+        function logout() { auth.signOut(); }
+
+        // TAB SWITCHER
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // FETCH ALL DATA & UPDATE STATS
+        async function fetchAllData() {
+            loadApplications();
+            loadRoster();
+            loadMatches();
+        }
+
+        // LOAD APPLICATIONS
+        async function loadApplications() {
+            const tbody = document.getElementById('appTableBody');
+            try {
+                const snapshot = await db.collection("applications").orderBy("timestamp", "desc").get();
+                document.getElementById('statTotalApps').innerText = snapshot.size; // Update Stat Card
+                
+                if (snapshot.empty) { tbody.innerHTML = "<tr><td colspan='6' style='text-align:center;'>No applications found.</td></tr>"; return; }
+                
+                let html = "";
+                let pendingCount = 0;
+                
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const status = data.status || 'pending';
+                    if(status === 'pending') pendingCount++;
+                    
+                    let badgeClass = status === 'pending' ? 'status-pending' : (status === 'accepted' ? 'status-accepted' : 'status-rejected');
+
+                    html += `<tr>
+                        <td><strong>${data.ign}</strong><br><a href="${data.montageLink}" target="_blank"><i class="ph ph-youtube-logo"></i> Watch Montage</a></td>
+                        <td>${data.bgmiId}<br><span style="color:var(--blue); font-weight:bold;">K/D: ${data.kdRatio}</span></td>
+                        <td><span style="background:rgba(255,255,255,0.1); padding:4px 8px; border-radius:4px; font-size:12px;">${data.role.toUpperCase()}</span></td>
+                        <td>${data.phone}<br><span style="font-size:11px; color:var(--gray);">${data.email}</span></td>
+                        <td>
+                            <select class="action-select" onchange="updateAppStatus('${doc.id}', this.value)" style="margin-bottom:5px;">
+                                <option value="pending" ${status==='pending'?'selected':''}>Pending</option>
+                                <option value="accepted" ${status==='accepted'?'selected':''}>Accepted</option>
+                                <option value="rejected" ${status==='rejected'?'selected':''}>Rejected</option>
+                            </select><br>
+                            <span class="status-badge ${badgeClass}">${status}</span>
+                        </td>
+                        <td><button class="btn-action btn-delete" onclick="deleteDoc('applications', '${doc.id}')"><i class="ph ph-trash"></i> Drop</button></td>
+                    </tr>`;
+                });
+                tbody.innerHTML = html;
+                document.getElementById('statPendingApps').innerText = pendingCount; // Update Stat Card
+            } catch (error) { console.error(error); }
+        }
+
+        // UPDATE APP STATUS
+        async function updateAppStatus(id, newStatus) {
+            try {
+                await db.collection("applications").doc(id).update({ status: newStatus });
+                loadApplications(); // Refresh to update counts and badges
+                const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000, background: '#151518', color: '#00ff88' });
+                Toast.fire({ icon: 'success', title: 'Status Updated' });
+            } catch (error) { Swal.fire('Error', 'Failed to update.', 'error'); }
+        }
+
+        // LOAD ROSTER
+        async function loadRoster() {
+            const tbody = document.getElementById('rosterTableBody');
+            const snap = await db.collection("roster").get();
+            document.getElementById('statRosterCount').innerText = snap.size; // Update Stat Card
+            
+            let html = "";
+            currentRosterData = {}; // Clear old temp data
+            
+            snap.forEach(doc => {
+                const data = doc.data();
+                currentRosterData[doc.id] = data; // Save for Edit function
+                html += `<tr>
+                    <td><strong>${data.name}</strong></td>
+                    <td>${data.role}</td>
+                    <td>${data.stat1Val}</td>
+                    <td>
+                        <div class="btn-group">
+                            <button class="btn-action btn-edit" onclick="editRoster('${doc.id}')"><i class="ph ph-pencil-simple"></i> Edit</button>
+                            <button class="btn-action btn-delete" onclick="deleteDoc('roster', '${doc.id}')"><i class="ph ph-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+            });
+            tbody.innerHTML = html || "<tr><td colspan='4' style='text-align:center;'>Roster is empty.</td></tr>";
+        }
+
+        // LOAD MATCHES
+        async function loadMatches() {
+            const tbody = document.getElementById('matchTableBody');
+            const snap = await db.collection("tournaments").get();
+            let html = "";
+            currentMatchData = {};
+            
+            snap.forEach(doc => {
+                const data = doc.data();
+                currentMatchData[doc.id] = data;
+                let badge = data.statusClass === 'live' ? `<span style="color:var(--red);">UPCOMING</span>` : `<span style="color:var(--green);">CHAMPIONS</span>`;
+                html += `<tr>
+                    <td><strong>${data.title}</strong></td>
+                    <td>${badge}</td>
+                    <td>${data.date}</td>
+                    <td>
+                        <div class="btn-group">
+                            <button class="btn-action btn-edit" onclick="editMatch('${doc.id}')"><i class="ph ph-pencil-simple"></i> Edit</button>
+                            <button class="btn-action btn-delete" onclick="deleteDoc('tournaments', '${doc.id}')"><i class="ph ph-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+            });
+            tbody.innerHTML = html || "<tr><td colspan='4' style='text-align:center;'>No tournaments recorded.</td></tr>";
+        }
+
+        // GENERIC DELETE WITH SWEETALERT
+        async function deleteDoc(collection, id) {
+            Swal.fire({
+                title: 'Confirm Deletion?', text: "This action cannot be undone!", icon: 'warning',
+                showCancelButton: true, confirmButtonColor: '#ff0015', cancelButtonColor: '#333', confirmButtonText: 'Yes, Delete it!', background: '#151518', color: '#fff'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        await db.collection(collection).doc(id).delete();
+                        Swal.fire({title: 'Deleted!', icon: 'success', timer: 1500, showConfirmButton: false, background: '#151518', color: '#fff'});
+                        if (collection === 'applications') loadApplications();
+                        else if (collection === 'roster') loadRoster();
+                        else loadMatches();
+                    } catch (error) { Swal.fire('Error', 'Failed to delete.', 'error'); }
+                }
+            });
+        }
+
+        // ==========================================
+        // ✏️ EDIT & ADD LOGIC FOR ROSTER
+        // ==========================================
+        function editRoster(id) {
+            const data = currentRosterData[id];
+            document.getElementById('editPlayerId').value = id;
+            document.getElementById('rosterFormTitle').innerHTML = '<i class="ph ph-pencil-simple"></i> Update Player Info';
+            document.getElementById('rosterSubmitBtn').innerHTML = '<i class="ph ph-arrows-clockwise"></i> Update Player';
+            document.getElementById('rosterCancelBtn').style.display = 'inline-block';
+            
+            // Fill Form
+            document.getElementById('pName').value = data.name; document.getElementById('pImg').value = data.img;
+            document.getElementById('pRoleEn').value = data.role; document.getElementById('pRoleHi').value = data.roleHi;
+            document.getElementById('pGuns').value = data.guns; document.getElementById('pStats').value = data.stats.join(',');
+            document.getElementById('pBioEn').value = data.bio; document.getElementById('pBioHi').value = data.bioHi;
+            document.getElementById('pS1Text').value = data.stat1Text; document.getElementById('pS1Val').value = data.stat1Val;
+            document.getElementById('pS2Text').value = data.stat2Text; document.getElementById('pS2Val').value = data.stat2Width;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll up to form
+        }
+
+        function resetRosterForm() {
+            document.getElementById('addPlayerForm').reset();
+            document.getElementById('editPlayerId').value = "";
+            document.getElementById('rosterFormTitle').innerHTML = '<i class="ph ph-user-plus"></i> Add New Player';
+            document.getElementById('rosterSubmitBtn').innerHTML = '<i class="ph ph-upload-simple"></i> Publish Player';
+            document.getElementById('rosterCancelBtn').style.display = 'none';
+        }
+
+        document.getElementById('addPlayerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('editPlayerId').value;
+            const btn = document.getElementById('rosterSubmitBtn');
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Processing...'; btn.disabled = true;
+
+            const statsArr = document.getElementById('pStats').value.split(',').map(num => parseInt(num.trim()));
+            const pData = {
+                name: document.getElementById('pName').value, img: document.getElementById('pImg').value,
+                role: document.getElementById('pRoleEn').value, roleHi: document.getElementById('pRoleHi').value,
+                guns: document.getElementById('pGuns').value, bio: document.getElementById('pBioEn').value,
+                bioHi: document.getElementById('pBioHi').value, stats: statsArr,
+                stat1Text: document.getElementById('pS1Text').value, stat1Val: document.getElementById('pS1Val').value,
+                stat2Text: document.getElementById('pS2Text').value, stat2Val: document.getElementById('pS2Val').value,
+                stat2Width: document.getElementById('pS2Val').value.includes('%') ? document.getElementById('pS2Val').value : document.getElementById('pS2Val').value + '%'
+            };
+
+            try {
+                if (editId) { await db.collection("roster").doc(editId).update(pData); } 
+                else { await db.collection("roster").add(pData); }
+                Swal.fire({title: 'Success!', text: editId ? 'Player Updated' : 'Player Added', icon: 'success', background: '#151518', color: '#fff'});
+                resetRosterForm(); loadRoster();
+            } catch (err) { Swal.fire('Error', 'Operation Failed', 'error'); }
+            finally { btn.disabled = false; }
+        });
+
+        // ==========================================
+        // ✏️ EDIT & ADD LOGIC FOR MATCHES
+        // ==========================================
+        function editMatch(id) {
+            const data = currentMatchData[id];
+            document.getElementById('editMatchId').value = id;
+            document.getElementById('matchFormTitle').innerHTML = '<i class="ph ph-pencil-simple"></i> Update Tournament Info';
+            document.getElementById('matchSubmitBtn').innerHTML = '<i class="ph ph-arrows-clockwise"></i> Update Record';
+            document.getElementById('matchCancelBtn').style.display = 'inline-block';
+            
+            // Fill Form
+            document.getElementById('mStatus').value = data.statusClass; document.getElementById('mTitle').value = data.title;
+            document.getElementById('mDesc').value = data.desc; document.getElementById('mDate').value = data.date;
+            document.getElementById('mIcon').value = data.icon;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetMatchForm() {
+            document.getElementById('addMatchForm').reset();
+            document.getElementById('editMatchId').value = "";
+            document.getElementById('matchFormTitle').innerHTML = '<i class="ph ph-plus-circle"></i> Add Tournament Record';
+            document.getElementById('matchSubmitBtn').innerHTML = '<i class="ph ph-upload-simple"></i> Publish Record';
+            document.getElementById('matchCancelBtn').style.display = 'none';
+        }
+
+        document.getElementById('addMatchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('editMatchId').value;
+            const btn = document.getElementById('matchSubmitBtn');
+            btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Processing...'; btn.disabled = true;
+
+            const mStatus = document.getElementById('mStatus').value;
+            const tData = {
+                statusClass: mStatus, statusText: mStatus === 'live' ? "UPCOMING" : "CHAMPIONS",
+                title: document.getElementById('mTitle').value, desc: document.getElementById('mDesc').value,
+                date: document.getElementById('mDate').value, icon: document.getElementById('mIcon').value
+            };
+
+            try {
+                if(editId) { await db.collection("tournaments").doc(editId).update(tData); }
+                else { await db.collection("tournaments").add(tData); }
+                Swal.fire({title: 'Success!', text: editId ? 'Tournament Updated' : 'Tournament Published', icon: 'success', background: '#151518', color: '#fff'});
+                resetMatchForm(); loadMatches();
+            } catch (err) { Swal.fire('Error', 'Operation Failed', 'error'); }
+            finally { btn.disabled = false; }
+        });
+
+        // ==========================================
+        // 🔍 LIVE SEARCH FILTER LOGIC
+        // ==========================================
+        function filterTable(tableId, query) {
+            const filter = query.toUpperCase();
+            const rows = document.getElementById(tableId).getElementsByTagName('tr');
+            for (let i = 0; i < rows.length; i++) {
+                // Check across first few columns (IGN, ID, Role)
+                let textContent = rows[i].innerText.toUpperCase();
+                if (textContent.indexOf(filter) > -1) { rows[i].style.display = ""; } 
+                else { rows[i].style.display = "none"; }
+            }
+        }
+    </script>
+</body>
+</html>
